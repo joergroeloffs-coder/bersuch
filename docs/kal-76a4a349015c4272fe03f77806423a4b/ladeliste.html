@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=https://dienstplan-ladelisten-sites.joerg-roeloffs.workers.dev">
+<script>location.replace("https://dienstplan-ladelisten-sites.joerg-roeloffs.workers.dev");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ladeliste</title>
+<link rel="manifest" href="ladeliste.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a7a68">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ladeliste">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f6; --panel:#ffffff; --panel-2:#eef2f2;
+  --fg:#000000; --fg-dim:#333333; --rule:#c7d0d0;
+  --accent:#0a7a68; --accent-fg:#ffffff;
+  color-scheme: light;
+  --font-display:'IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:var(--font-display); font-size:17px; line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+body::before{
+  content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px);
+  z-index:10; background:var(--panel-2);
+}
+header.ship{
+  background:var(--panel-2);
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
+  margin:0 -16px; padding:8px 16px 9px;
+  border-bottom:1px solid var(--rule);
+}
+header.ship h1{margin:0; font-size:21px; font-weight:800; letter-spacing:.01em; color:var(--fg)}
+header.ship .sub{font-size:13px; color:var(--fg-dim)}
+header.ship .neu{font-size:13px; margin-top:3px}
+header.ship .neu a{color:var(--accent); font-weight:700; text-decoration:none}
+main{padding:10px 0 20px; display:flex; flex-direction:column; gap:10px}
+.card{
+  background:var(--panel); border:1px solid var(--rule); border-radius:10px;
+  padding:12px 14px; overflow:hidden;
+  scroll-margin-top:calc(54px + env(safe-area-inset-top,0px));
+}
+.card[data-jetzt]{border:2px solid var(--accent)}
+.card .ship-label{font-size:13px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; color:var(--fg-dim); margin-bottom:6px}
+.route-row{display:flex; align-items:center; gap:10px; flex-wrap:nowrap}
+.time{
+  font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+  font-size:25px; font-weight:800; flex:none; color:var(--fg);
+}
+.route{
+  display:flex; align-items:baseline; gap:5px; min-width:0; flex:1 1 auto;
+  font-size:17px; font-weight:700; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; color:var(--fg);
+}
+.route .arrow{color:var(--accent); font-weight:400}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px}
+.stat{
+  background:var(--panel-2); border-radius:8px; padding:7px 2px;
+  text-align:center; min-width:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+}
+.stat b{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:20px; line-height:1.1; color:var(--fg)}
+.stat span{font-size:10px; color:var(--fg-dim); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.total-bar{
+  margin-top:8px; background:var(--panel-2); border-radius:8px;
+  padding:8px 10px; display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+}
+.total-bar .label{font-size:13px; color:var(--fg-dim); letter-spacing:.02em; font-weight:600; min-width:0}
+.total-bar .val{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:19px; font-weight:800; color:var(--accent); white-space:nowrap; flex:none}
+.special-head{margin-top:10px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--fg-dim); font-weight:700}
+.special{margin-top:3px; display:flex; flex-direction:column}
+.group-label{font-size:12px; font-weight:700; letter-spacing:.03em; color:var(--accent); padding-top:7px; margin-top:4px; border-top:1px solid var(--rule)}
+.special-row{
+  display:grid; grid-template-columns:1fr auto; column-gap:8px; row-gap:1px;
+  grid-template-areas:"kind kind" "plate len";
+  padding:5px 0 5px 10px; border-left:3px solid var(--rule);
+  min-width:0; align-items:center;
+}
+.special-row .kind{grid-area:kind; font-size:13px; color:var(--fg-dim); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.special-row .plate{grid-area:plate; font-family:var(--font-mono); font-weight:800; font-size:13px; color:var(--fg-dim)}
+.special-row .len{grid-area:len; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:14px; font-weight:700; color:var(--fg)}
+.legs-label{margin-top:8px; font-size:11px; color:var(--fg-dim); font-weight:600}
+footer{padding:4px 0 12px; font-size:11px; color:var(--fg-dim); text-align:center}
+#no-ship{padding:20px 4px; color:var(--fg-dim); text-align:center}
+#jump-now{
+  position:fixed; right:16px; bottom:max(16px, env(safe-area-inset-bottom,0px));
+  z-index:6; background:var(--accent); color:var(--accent-fg); border:none;
+  border-radius:999px; padding:12px 20px; font-weight:800; font-size:14px;
+  font-family:var(--font-display); box-shadow:0 2px 10px rgba(0,0,0,.3);
+}
+</style>
+</head>
+<body>
+
+<header class="ship">
+  <div>
+    <h1>Ladeliste</h1>
+    <div class="sub">Weiterleitung zur Live-Version läuft …</div>
+    <div class="neu"><a href="https://dienstplan-ladelisten-sites.joerg-roeloffs.workers.dev">Falls die Weiterleitung nicht automatisch startet: hier klicken →</a></div>
+  </div>
+</header>
+
+<main>
+
+  <section class="card" style="background:#e3e3e3">
+    <div class="ship-label">Norderaue</div>
+    <div class="route-row">
+      <div class="time">06:00</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">06:00</div>
+      <div class="route">AMRUM <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">06:10</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#e3e3e3">
+    <div class="ship-label">Norderaue</div>
+    <div class="route-row">
+      <div class="time">07:15</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">07:15</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#e3e3e3">
+    <div class="ship-label">Norderaue</div>
+    <div class="route-row">
+      <div class="time">08:15</div>
+      <div class="route">FÖHR <span class="arrow">→</span> AMRUM</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">08:20</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">08:25</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#e3e3e3">
+    <div class="ship-label">Norderaue</div>
+    <div class="route-row">
+      <div class="time">09:30</div>
+      <div class="route">AMRUM <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">09:35</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">09:35</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">10:35</div>
+      <div class="route">FÖHR <span class="arrow">→</span> AMRUM</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#e3e3e3">
+    <div class="ship-label">Norderaue</div>
+    <div class="route-row">
+      <div class="time">10:50</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">11:00</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#e3e3e3">
+    <div class="ship-label">Norderaue</div>
+    <div class="route-row">
+      <div class="time">12:00</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">12:05</div>
+      <div class="route">AMRUM <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">12:10</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">13:20</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">14:05</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">15:05</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">15:15</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">16:00</div>
+      <div class="route">FÖHR <span class="arrow">→</span> AMRUM</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">16:30</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">17:25</div>
+      <div class="route">AMRUM <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">17:40</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f7eec9">
+    <div class="ship-label">Nordfriesland</div>
+    <div class="route-row">
+      <div class="time">18:40</div>
+      <div class="route">FÖHR <span class="arrow">→</span> DAGEBÜLL</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc">
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">18:45</div>
+      <div class="route">DAGEBÜLL <span class="arrow">→</span> FÖHR</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+  <section class="card" style="background:#f6dcdc" data-jetzt>
+    <div class="ship-label">Uthlande</div>
+    <div class="route-row">
+      <div class="time">19:40</div>
+      <div class="route">FÖHR <span class="arrow">→</span> AMRUM</div>
+    </div>
+    
+    <div class="special-head">Noch keine eigene Buchung zu dieser Etappe</div>
+  </section>
+</main>
+
+<footer>Quelle: faehre2.de · Ladeliste · Diese Seite wird nicht mehr automatisch aktualisiert, siehe Link oben.</footer>
+<button id="jump-now" type="button">⏱ Jetzt</button>
+
+<script>
+function zurAktuellenAbfahrt(verhalten) {
+  const jetzt = document.querySelector("[data-jetzt]");
+  if (jetzt) {
+    jetzt.scrollIntoView({block: "start", behavior: verhalten});
+  }
+}
+
+zurAktuellenAbfahrt("instant");
+document.getElementById("jump-now").addEventListener("click", () => {
+  zurAktuellenAbfahrt("smooth");
+});
+</script>
+</body>
+</html>
